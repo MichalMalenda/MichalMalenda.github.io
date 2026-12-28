@@ -1,0 +1,241 @@
+@page "/book-cypher"
+@using System.IO
+@using System.Text
+@using BookCypher
+@using Microsoft.AspNetCore.Components.Forms
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+<BackButton />
+
+<h1 style="cursor: pointer;font-family:Consolas;" @onclick="() => showDescription = !showDescription">Book Cypher</h1>
+
+<div class="left_display">
+    @if (showDescription)
+    {
+        <div class="sticky_left">
+            <p>Turns a TXT book into text tokens that anyone can turn back into a PDF. Everything runs in your browser.</p>
+            <p>Tokens are not encrypted: anyone with the full set can read the book.</p>
+        </div>
+    }
+    <div class="mtg-page">
+        <div class="settings-grid">
+            <div class="panel">
+                <div class="session-label">Encode a book</div>
+                <div class="upload-section">
+                    <label class="card-button">Choose TXT or PDF
+                        <InputFile class="file-input" accept=".txt,.pdf" OnChange="LoadBook" disabled="@busy" />
+                    </label>
+                    <button class="card-button" @onclick="Remove" disabled="@(book == null || busy)">Remove</button>
+                    <div class="color-text file-status">@(book == null ? "No file selected" : $"{name} ({Size(book.Length)})")</div>
+                </div>
+                @if (IsPdf(name) && book != null)
+                {
+                    <div class="setting-group">
+                        <span class="color-text setting-label">PDF mode:</span>
+                        <select class="mtg-select" @bind="exact">
+                            <option value="false">Text only (short tokens)</option>
+                            <option value="true">Exact file (long tokens)</option>
+                        </select>
+                    </div>
+                    <div class="panel-note color-text">Text only drops images and layout, and may change line and paragraph breaks.</div>
+                }
+                <div class="setting-group">
+                    <span class="color-text setting-label">Token length:</span>
+                    <select class="mtg-select" @bind="limit">
+                        <option value="0">One token</option>
+                        @foreach (var n in new[] { 5000, 10000, 25000, 50000 })
+                        {
+                            <option value="@n">Up to @n.ToString("N0")</option>
+                        }
+                    </select>
+                </div>
+                <div class="export-section">
+                    <button class="card-button card-button-wide" @onclick="Generate" disabled="@(book == null || busy)">Generate tokens</button>
+                    <div class="color-text status-text">@encodeStatus</div>
+                </div>
+                @if (manifest != null)
+                {
+                    <div class="stats-section">
+                        @foreach (var (label, value) in Stats())
+                        {
+                            <div class="stat-item"><span class="color-text">@label</span><span class="stat-value">@value</span></div>
+                        }
+                    </div>
+                    <button class="card-button" @onclick="Export">Download all tokens</button>
+                    @for (var i = 0; i < Math.Min(tokens.Count, 50); i++)
+                    {
+                        var t = tokens[i];
+                        <div class="text-field">
+                            <button class="card-button" @onclick="() => Copy(t)">Copy token @(i + 1)</button>
+                            @if (tokens.Count == 1 && t.Length <= 60000)
+                            {
+                                <textarea class="mtg-textarea" readonly value="@t"></textarea>
+                            }
+                        </div>
+                    }
+                    @if (tokens.Count > 50)
+                    {
+                        <div class="panel-note color-text">Only the first 50 are listed. Download all tokens to get the rest.</div>
+                    }
+                }
+            </div>
+
+            <div class="panel">
+                <div class="session-label">Decode a book</div>
+                <textarea class="mtg-textarea" placeholder="Paste one or more tokens" @bind="paste"></textarea>
+                <div class="upload-section">
+                    <button class="card-button" @onclick="async () => { await Add(paste); paste = string.Empty; }">Add tokens</button>
+                    <label class="card-button">Load token file
+                        <InputFile class="file-input" accept=".txt" OnChange="LoadTokens" />
+                    </label>
+                    <button class="card-button" @onclick="Clear">Clear</button>
+                </div>
+                <div class="color-text status-text">@addStatus</div>
+                @if (decoder.Total > 0)
+                {
+                    <div class="color-text">Received @decoder.Received of @decoder.Total</div>
+                    @if (!decoder.Complete)
+                    {
+                        <div class="color-text status-warn">Missing: @decoder.Missing</div>
+                    }
+                }
+                <div class="export-section">
+                    <button class="card-button card-button-wide" @onclick="Rebuild" disabled="@(!decoder.Complete || busy)">Rebuild book</button>
+                    @if (restored != null)
+                    {
+                        <button class="card-button card-button-wide" @onclick="SavePdf" disabled="@(busy || previewUrl == null)">Download PDF</button>
+                        @if (!IsPdf(restoredName))
+                        {
+                            <button class="card-button" @onclick="SaveTxt">Download TXT</button>
+                        }
+                    }
+                    <div class="color-text status-text @(error ? "status-error" : "")">@decodeStatus</div>
+                </div>
+                @if (previewUrl != null)
+                {
+                    <iframe src="@previewUrl" title="Book preview" style="width:100%;height:600px;border:1px solid #333;border-radius:10px;"></iframe>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private BookCypherPdfService? service;
+    private BookCypherPdfService Files => service ??= new(JS);
+    private readonly BookCypher.Decoder decoder = new();
+    private bool showDescription, busy, error;
+    private byte[]? book, restored;
+    private string name = "", restoredName = "", paste = "", encodeStatus = "", addStatus = "", decodeStatus = "";
+    private int limit, encodedSize;
+    private bool exact;
+    private string? previewUrl;
+    private static bool IsPdf(string n) => n.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
+    private Manifest? manifest;
+    private List<string> tokens = new();
+
+    private static string Size(long n) => n < 1024 ? $"{n} B" : n < 1048576 ? $"{n / 1024.0:0.#} KB" : $"{n / 1048576.0:0.##} MB";
+
+    private void Remove() { book = null; manifest = null; tokens.Clear(); encodeStatus = ""; }
+    private async Task Clear() { await DropPreview(); decoder.Clear(); restored = null; paste = addStatus = decodeStatus = ""; error = false; }
+    private async Task Add(string s) { await DropPreview(); addStatus = decoder.Add(s); restored = null; decodeStatus = ""; }
+
+    private async Task DropPreview()
+    {
+        if (previewUrl == null) return;
+        previewUrl = null;
+        await Files.ClearPreview();
+    }
+
+    private static async Task<byte[]> Read(IBrowserFile f, int max)
+    {
+        using var ms = new MemoryStream();
+        await using var s = f.OpenReadStream(max);
+        await s.CopyToAsync(ms);
+        return ms.ToArray();
+    }
+
+    private async Task LoadBook(InputFileChangeEventArgs e)
+    {
+        Remove();
+        var max = IsPdf(e.File.Name) ? 50_000_000 : BookCypher.Encoder.MaxBytes;
+        if (e.File.Size > max) { encodeStatus = $"Choose a file under {max / 1_000_000} MB."; return; }
+        book = await Read(e.File, max);
+        exact = false;
+        name = e.File.Name;
+    }
+
+    private async Task LoadTokens(InputFileChangeEventArgs e)
+    {
+        if (e.File.Size > 20_000_000) { addStatus = "That file is too large."; return; }
+        await Add(Encoding.UTF8.GetString(await Read(e.File, 20_000_000)));
+    }
+
+    private async Task Run(Func<Task> work, Action<string> report, string doing)
+    {
+        busy = true; report(doing); StateHasChanged();
+        await Task.Delay(30);
+        try { await work(); }
+        catch (Exception ex) { error = true; report(ex.Message); }
+        finally { busy = false; }
+    }
+
+    private Task Generate() => Run(async () =>
+    {
+        manifest = null; tokens.Clear();
+        var data = book!;
+        var source = name;
+        if (IsPdf(name) && !exact)
+        {
+            var text = await Files.ExtractText(data);
+            if (string.IsNullOrWhiteSpace(text))
+                throw new InvalidOperationException("No text found. This may be a scanned PDF; use Exact file.");
+            data = Encoding.UTF8.GetBytes(text);
+            source = Path.ChangeExtension(name, ".txt");
+        }
+        if (data.Length > BookCypher.Encoder.MaxBytes) throw new InvalidOperationException("Exact files and text must be under 10 MB.");
+        (tokens, manifest, encodedSize) = BookCypher.Encoder.Encode(data, source, limit);
+        encodeStatus = "Tokens ready.";
+    }, s => encodeStatus = s, "Working...");
+
+    private (string, string)[] Stats() => new[]
+    {
+        ("Original", Size(manifest!.OriginalSize)),
+        ("Compressed", Size(manifest.CompressedSize)),
+        ("Reduction", manifest.OriginalSize == 0 ? "0%" : $"{(1 - (double)manifest.CompressedSize / manifest.OriginalSize) * 100:0.#}%"),
+        ("Encoded", $"{encodedSize:N0} chars"),
+        ("Base64 overhead", $"+{Size(encodedSize - manifest.CompressedSize)}"),
+        ("Shareable total", $"{tokens.Sum(t => (long)t.Length):N0} chars"),
+        ("Tokens", tokens.Count.ToString())
+    };
+
+    private async Task Copy(string t)
+    {
+        try { await Files.Copy(t); encodeStatus = "Copied."; }
+        catch (JSException) { encodeStatus = "Copy was blocked. Download the tokens instead."; }
+    }
+
+    private Task Export() => Files.Download(Path.GetFileNameWithoutExtension(name) + ".tokens.txt",
+        Encoding.UTF8.GetBytes(string.Join("\n\n", tokens)), "text/plain");
+
+    private Task Rebuild() => Run(async () =>
+    {
+        error = false; restored = null;
+        await DropPreview();
+        var (data, m) = decoder.Rebuild();
+        restored = data; restoredName = m.FileName;
+        previewUrl = await Files.Preview(restoredName, data);
+        decodeStatus = "Verified: checksum matches.";
+    }, s => decodeStatus = s, "Rebuilding...");
+
+    private Task SavePdf() => Files.SavePreview(Path.ChangeExtension(restoredName, ".pdf"));
+
+    private Task SaveTxt() => Files.Download(restoredName, restored!, "text/plain");
+
+    public async ValueTask DisposeAsync()
+    {
+        if (service == null) return;
+        await DropPreview();
+        await service.DisposeAsync();
+    }
+}
