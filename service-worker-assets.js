@@ -1,5 +1,5 @@
 self.assetsManifest = {
-  "version": "Fjfh024r",
+  "version": "Tmx4tvGF",
   "assets": [
     {
       "hash": "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
@@ -10,7 +10,7 @@ self.assetsManifest = {
       "url": "404.html"
     },
     {
-      "hash": "sha256-UotG6k/GvoXLVqYtzw05tdnl2UZBlIczSxghlVefdSs=",
+      "hash": "sha256-pRg47YhfOXDl2W0gXz0On7GEgW8mdzCt+vgP9zuzGpI=",
       "url": "MichalMalenda.github.io.styles.css"
     },
     {
@@ -78,7 +78,7 @@ self.assetsManifest = {
       "url": "_framework/Flurl.wasm"
     },
     {
-      "hash": "sha256-vw2yEu5YqKw9HQMhcDykhi6nvfuFSkzOKzY41htkOV0=",
+      "hash": "sha256-muogBvwtXbD5RZRkCbpa/nYZKahIscMoZ/G4aPY5/rM=",
       "url": "_framework/MichalMalenda.github.io.wasm"
     },
     {
@@ -362,7 +362,7 @@ self.assetsManifest = {
       "url": "_framework/System.wasm"
     },
     {
-      "hash": "sha256-arKVJym1p6j39/kJCFfwjkp5xVkgtir/EgWkTCOzfbM=",
+      "hash": "sha256-WNGV1tnM9gHgVNDb+ZJmrRczJhNK2A3zMJQqkijei9I=",
       "url": "_framework/blazor.boot.json"
     },
     {
@@ -482,7 +482,7 @@ self.assetsManifest = {
       "url": "index.html"
     },
     {
-      "hash": "sha256-GvYu086iv6M9czyWBRSW3k3s2DYhGpkm6VJ5xx3uYmA=",
+      "hash": "sha256-kz0LJl8198AK6O8eLEC6a7VgZG3ioPyOq14HVLmUEd0=",
       "url": "js/bookCypherInterop.js"
     },
     {
@@ -500,6 +500,70 @@ self.assetsManifest = {
     {
       "hash": "sha256-tMg1Pe0NiNLiAJV0op604MP/fpQuzfUe9fcVZqlmfzE=",
       "url": "js/pdfjs/pdf.worker.min.js"
+    },
+    {
+      "hash": "sha256-nma38bk0oos387xNrJeRXeFnQnHnmgqIGCoY7ZcxtNE=",
+      "url": "js/pdfjs/wasm/LICENSE_JBIG2"
+    },
+    {
+      "hash": "sha256-pq8Tbz4VA4pma2HzdmEqB9mk5Iy3wBrb8+M7PxSrSbY=",
+      "url": "js/pdfjs/wasm/LICENSE_OPENJPEG"
+    },
+    {
+      "hash": "sha256-qtPM4JhC4A6eEa1ej++MwC+8Ojdo/i8AdEO5zuN6ruU=",
+      "url": "js/pdfjs/wasm/LICENSE_PDFJS_JBIG2"
+    },
+    {
+      "hash": "sha256-cX/GLaAyktu03QyCgL1M57uFUNzzHXcryTRV+1AxNCU=",
+      "url": "js/pdfjs/wasm/LICENSE_PDFJS_OPENJPEG"
+    },
+    {
+      "hash": "sha256-UIp30ue1HZit7tMmSK0SS3swJBqOcLLnLJn5LY5YdNE=",
+      "url": "js/pdfjs/wasm/LICENSE_PDFJS_QCMS"
+    },
+    {
+      "hash": "sha256-f9rtPZOPPfznGJ2wfnR3PCN4kUOlXbgaldCdy/2iZ7A=",
+      "url": "js/pdfjs/wasm/LICENSE_PDFJS_QUICKJS"
+    },
+    {
+      "hash": "sha256-NthHrogvZXTrxy9WpPNU5PEE/eSlhDc0lkgul9UtMbw=",
+      "url": "js/pdfjs/wasm/LICENSE_QCMS"
+    },
+    {
+      "hash": "sha256-WY/X/JKOQ1CrzjbjN7paE0aSPFxpL1vpLD2OKd3XwY0=",
+      "url": "js/pdfjs/wasm/LICENSE_QUICKJS"
+    },
+    {
+      "hash": "sha256-Rm9FwqYaaYFS+1QAwn5W/yzrc9y3H94/w2alAjCOqrA=",
+      "url": "js/pdfjs/wasm/jbig2.wasm"
+    },
+    {
+      "hash": "sha256-cBUCIzlkh+HM/vfqxh/HgAdK1/zJ6EO3AqijvCMQdJQ=",
+      "url": "js/pdfjs/wasm/jbig2_nowasm_fallback.js"
+    },
+    {
+      "hash": "sha256-fqSysEYTNwrU6cEWLadQzIi0sXbqwNDBZLPK/yP8CkY=",
+      "url": "js/pdfjs/wasm/openjpeg.wasm"
+    },
+    {
+      "hash": "sha256-KFXxWQ5/16u78gTNE6XAnTDJL+LJMT+3K2Sqdj/otPM=",
+      "url": "js/pdfjs/wasm/openjpeg_nowasm_fallback.js"
+    },
+    {
+      "hash": "sha256-Zj2GEm1fX8scYUkPlDU+KoN1ZguMVJirPrq1o0sIgA4=",
+      "url": "js/pdfjs/wasm/qcms_bg.wasm"
+    },
+    {
+      "hash": "sha256-/nkwQY6Gl5HOiSVn29C8RpgVK35VC1zvpVOZLFbdwyU=",
+      "url": "js/pdfjs/wasm/quickjs-eval.js"
+    },
+    {
+      "hash": "sha256-e8rMnyLKz36bI4ZtKm0WOWk9QMfxROQbfGntN7qcvo8=",
+      "url": "js/pdfjs/wasm/quickjs-eval.wasm"
+    },
+    {
+      "hash": "sha256-GK45n4EYK8nekW6cd7GV3yDMWNby1VpisIWimfG/F4A=",
+      "url": "js/qrcode.js"
     },
     {
       "hash": "sha256-Y9JMkT2pUNilcZaOw1PM41bqZDhQWJ+WW2FZYtmLGog=",

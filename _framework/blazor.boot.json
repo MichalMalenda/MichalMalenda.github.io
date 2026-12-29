@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "MichalMalenda.github.io",
   "resources": {
-    "hash": "sha256-0RnhFqyD50eWEe3U3LxEtE3WqFA66h/9antI0N7lC3M=",
+    "hash": "sha256-zS4V+CTp/U6pUnTmuVClAhI5k4VolUHOkwhy/6ukI7I=",
     "jsModuleNative": {
       "dotnet.native.js": "sha256-Uc+HxggmSGuU1CkPjbVFhBiqRQ6cUsH1lnQ1keONjkE="
     },
@@ -92,7 +92,7 @@
       "System.wasm": "sha256-IIKRw/1Tj73qX1r/QyNSmPtCAiRQDinpf+bYsDaO2jc=",
       "netstandard.wasm": "sha256-bpZ05lx9f4Ca/lWa/926vyKbMNugdg+hAa1UKEiEuwc=",
       "System.Private.CoreLib.wasm": "sha256-wxexODh+xIyUziZwaR0OZ/7QOiYa9dRAtfdKbVpeZrM=",
-      "MichalMalenda.github.io.wasm": "sha256-vw2yEu5YqKw9HQMhcDykhi6nvfuFSkzOKzY41htkOV0="
+      "MichalMalenda.github.io.wasm": "sha256-muogBvwtXbD5RZRkCbpa/nYZKahIscMoZ/G4aPY5/rM="
     }
   },
   "cacheBootResources": true,

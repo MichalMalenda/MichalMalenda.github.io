@@ -891,6 +891,12 @@ input[type="radio"][inherit-scope] {
 }
 
 [inherit-scope] .file-input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+
+.button-row[inherit-scope] { display: flex; justify-content: center; }
+.button-row .card-button[inherit-scope] { min-width: 0; margin: 5px 4px; padding: 8px 10px; white-space: nowrap; font-size: 0.9rem; }
+.button-row[inherit-scope] { align-items: stretch; }
+.button-row .card-button[inherit-scope] { white-space: normal; }
+.button-row.wrap[inherit-scope] { flex-wrap: wrap; }
 /* /Pages/Calculator.razor.rz.scp.css */
 /* Main Container */
 .calculator-container[inherit-scope] {
